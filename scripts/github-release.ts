@@ -3,8 +3,10 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 export async function latestRelease(repository: string, fixture?: string): Promise<unknown> {
   if (fixture) return JSON.parse(await readFile(fixture, 'utf8'));
 
+  // Actions runners share IPs, so unauthenticated lookups hit GitHub's rate limit (HTTP 403).
+  const token = process.env.GITHUB_TOKEN;
   const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {
-    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(token && { Authorization: `Bearer ${token}` }) },
     signal: AbortSignal.timeout(15_000),
   });
   if (response.status === 404) return null;
