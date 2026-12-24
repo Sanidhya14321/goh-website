@@ -39,6 +39,7 @@ try {
     assert.ok(home.includes('/goh-website/_astro/'));
     assert.ok(benchmarks.includes('14 (74%)') && benchmarks.includes('20 (77%)') && benchmarks.includes('56 (100%)'));
     assert.ok(benchmarks.includes('/blob/v1.1.0/docs/BENCHMARKS.md#results'));
+    assert.ok(benchmarks.includes('Real-project fixes') && benchmarks.includes('id="harness-bench-rounds-unseen-tasks"'));
     const site = 'https://fixture-owner.github.io/goh-website';
     const pages = [[home, '/'], [start, '/get-started/'], [verification, '/verification/'], [downloads, '/downloads/'], [benchmarks, '/benchmarks/']];
     for (const [html, route] of pages) {

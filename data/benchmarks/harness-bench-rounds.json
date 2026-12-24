@@ -1,0 +1,319 @@
+{
+  "schemaVersion": 1,
+  "id": "harness-bench-rounds",
+  "title": "Improvement rounds · Harness-Bench",
+  "published": "2026-12-24",
+  "sections": [
+    {
+      "id": "thinking-on",
+      "title": "Thinking on: rounds 5 and 6",
+      "description": "Each round reads the logs of the last one, changes GoHarness, and runs the same ten tasks with the same small model.",
+      "methodology": "Harness-Bench tasks run with qwen3.5:4b on Ollama on one Mac, at temperature 0.6 with at most 60 requests and 600 seconds per task. The benchmark's own hidden checks give partial credit from 0 to 100%; a task passes at 80%. Costs price the same tokens at Claude Haiku 5.5 rates; the local runs themselves were free. These rounds had thinking on and replies of up to 8,192 tokens. The baseline has two attempts per task; the rounds have four. Round 5 adds the changes of rounds 2 to 4 and asks again after an empty reply. Round 6 counts the model’s replies with the provider’s token count.",
+      "note": "Round 6 is 15.2 points above the baseline (95% range 6.4 to 24.6). Its own change does not explain most of that rise: runs the change could not affect improved too. Round 7 repeats round 5 as a control.",
+      "sources": [
+        {
+          "label": "Benchmark record",
+          "url": "https://github.com/Sanidhya14321/goh/blob/16bbb0496a03579168ad04aba811f6b71fe7f31c/docs/BENCHMARKS.md#harness-bench-rounds-with-a-small-local-model"
+        },
+        {
+          "label": "Runner and scorecard",
+          "url": "https://github.com/Sanidhya14321/goh/tree/16bbb0496a03579168ad04aba811f6b71fe7f31c/bench/harness_bench"
+        }
+      ],
+      "result": {
+        "kind": "live-efficiency",
+        "columnLabels": [
+          "Metric",
+          "Baseline",
+          "Round 5",
+          "Round 6"
+        ],
+        "rows": [
+          [
+            "Score (%)",
+            15.8,
+            21.1,
+            31.0
+          ],
+          [
+            "Tasks passed (%)",
+            0,
+            0,
+            2
+          ],
+          [
+            "Finished by itself (%)",
+            20,
+            78,
+            82
+          ],
+          [
+            "Said verified but failed (%)",
+            0,
+            2,
+            2
+          ],
+          [
+            "Input tokens per task",
+            66351,
+            174618,
+            163532
+          ],
+          [
+            "Output tokens per task",
+            9557,
+            14530,
+            14282
+          ],
+          [
+            "Cost per 100 tasks (USD)",
+            0.67,
+            1.17,
+            1.14
+          ],
+          [
+            "Time per task (s)",
+            163,
+            257,
+            244
+          ]
+        ],
+        "charts": [
+          {
+            "title": "Average score",
+            "unit": "%",
+            "row": 0,
+            "columns": [
+              1,
+              2,
+              3
+            ],
+            "decimals": 1
+          },
+          {
+            "title": "Cost per 100 tasks",
+            "unit": "USD",
+            "row": 6,
+            "columns": [
+              1,
+              2,
+              3
+            ],
+            "decimals": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "thinking-off",
+      "title": "Thinking off: rounds 2 to 4",
+      "description": "The first rounds added recovery and checks. None of them raised the score beyond chance.",
+      "methodology": "Harness-Bench tasks run with qwen3.5:4b on Ollama on one Mac, at temperature 0.6 with at most 60 requests and 600 seconds per task. The benchmark's own hidden checks give partial credit from 0 to 100%; a task passes at 80%. Costs price the same tokens at Claude Haiku 5.5 rates; the local runs themselves were free. Four attempts per task, with thinking off and replies of up to 4,096 tokens. Round 1 tried two smaller changes and is described in the benchmark record.",
+      "note": "Changes against the baseline: +6.0 points (95% range -2.1 to 13.2), +2.4 (-4.5 to 8.7) and -0.1 (-9.1 to 9.0).",
+      "sources": [
+        {
+          "label": "Benchmark record",
+          "url": "https://github.com/Sanidhya14321/goh/blob/16bbb0496a03579168ad04aba811f6b71fe7f31c/docs/BENCHMARKS.md#harness-bench-rounds-with-a-small-local-model"
+        },
+        {
+          "label": "Runner and scorecard",
+          "url": "https://github.com/Sanidhya14321/goh/tree/16bbb0496a03579168ad04aba811f6b71fe7f31c/bench/harness_bench"
+        }
+      ],
+      "result": {
+        "kind": "live-efficiency",
+        "columnLabels": [
+          "Metric",
+          "Baseline",
+          "Round 2",
+          "Round 3",
+          "Round 4"
+        ],
+        "rows": [
+          [
+            "Score (%)",
+            18.2,
+            24.2,
+            20.5,
+            18.1
+          ],
+          [
+            "Tasks passed (%)",
+            2,
+            5,
+            0,
+            0
+          ],
+          [
+            "Finished by itself (%)",
+            82,
+            80,
+            82,
+            85
+          ],
+          [
+            "Said verified but failed (%)",
+            2,
+            2,
+            2,
+            2
+          ],
+          [
+            "Input tokens per task",
+            76465,
+            170876,
+            211914,
+            226288
+          ],
+          [
+            "Output tokens per task",
+            5269,
+            11316,
+            8872,
+            9974
+          ],
+          [
+            "Cost per 100 tasks (USD)",
+            0.44,
+            0.95,
+            0.85,
+            0.96
+          ],
+          [
+            "Time per task (s)",
+            93,
+            200,
+            155,
+            176
+          ]
+        ],
+        "charts": [
+          {
+            "title": "Average score",
+            "unit": "%",
+            "row": 0,
+            "columns": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "decimals": 1
+          },
+          {
+            "title": "Cost per 100 tasks",
+            "unit": "USD",
+            "row": 6,
+            "columns": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "decimals": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "unseen-tasks",
+      "title": "Tasks not used for tuning",
+      "description": "Ten other tasks are scored without anyone reading their logs, to show how the changes carry over to new work.",
+      "methodology": "Harness-Bench tasks run with qwen3.5:4b on Ollama on one Mac, at temperature 0.6 with at most 60 requests and 600 seconds per task. The benchmark's own hidden checks give partial credit from 0 to 100%; a task passes at 80%. Costs price the same tokens at Claude Haiku 5.5 rates; the local runs themselves were free. Two attempts per task. The baseline and round 2 had thinking off; round 6 had it on, so the difference includes that setting.",
+      "note": "Round 6 is 11.7 points above the baseline (95% range 0.4 to 25.2).",
+      "sources": [
+        {
+          "label": "Benchmark record",
+          "url": "https://github.com/Sanidhya14321/goh/blob/16bbb0496a03579168ad04aba811f6b71fe7f31c/docs/BENCHMARKS.md#harness-bench-rounds-with-a-small-local-model"
+        },
+        {
+          "label": "Runner and scorecard",
+          "url": "https://github.com/Sanidhya14321/goh/tree/16bbb0496a03579168ad04aba811f6b71fe7f31c/bench/harness_bench"
+        }
+      ],
+      "result": {
+        "kind": "live-efficiency",
+        "columnLabels": [
+          "Metric",
+          "Baseline",
+          "Round 2",
+          "Round 6"
+        ],
+        "rows": [
+          [
+            "Score (%)",
+            30.6,
+            33.1,
+            42.3
+          ],
+          [
+            "Tasks passed (%)",
+            0,
+            0,
+            0
+          ],
+          [
+            "Finished by itself (%)",
+            80,
+            80,
+            90
+          ],
+          [
+            "Said verified but failed (%)",
+            25,
+            20,
+            20
+          ],
+          [
+            "Input tokens per task",
+            143402,
+            215024,
+            184834
+          ],
+          [
+            "Output tokens per task",
+            6608,
+            10648,
+            11982
+          ],
+          [
+            "Cost per 100 tasks (USD)",
+            0.62,
+            0.99,
+            1.07
+          ],
+          [
+            "Time per task (s)",
+            118,
+            188,
+            208
+          ]
+        ],
+        "charts": [
+          {
+            "title": "Average score",
+            "unit": "%",
+            "row": 0,
+            "columns": [
+              1,
+              2,
+              3
+            ],
+            "decimals": 1
+          },
+          {
+            "title": "Cost per 100 tasks",
+            "unit": "USD",
+            "row": 6,
+            "columns": [
+              1,
+              2,
+              3
+            ],
+            "decimals": 2
+          }
+        ]
+      }
+    }
+  ]
+}
