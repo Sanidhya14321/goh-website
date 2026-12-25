@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Read the public stable releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           npm run refresh:engine
           npm run refresh:downloads

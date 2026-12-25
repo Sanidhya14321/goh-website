@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "check:catalogs": "npm run refresh:engine -- --check && npm run refresh:downloads -- --check",
     "refresh:downloads": "node scripts/refresh-downloads.ts",
     "test:build": "node scripts/verify-build.ts",
     "refresh:engine": "node scripts/refresh-engine.ts"

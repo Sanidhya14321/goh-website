@@ -27,7 +27,9 @@ Add a reviewed JSON file to `data/benchmarks/` using the existing report as an e
 
 The homepage shows the newest reviewed report in its overview and retains all reports in publication order. Engine and desktop releases never change their labels. The initial set comes from the [v1.1.0 benchmark report](https://github.com/Sanidhya14321/goh/blob/v1.1.0/docs/BENCHMARKS.md) and [verification log](https://github.com/Sanidhya14321/goh/blob/v1.1.0/docs/development/VERIFICATION.md#110). The report is the published source for the loopback numbers. Its capture script is present in the engine workspace outside the tagged public tree. The engine [release workflow](https://github.com/Sanidhya14321/goh/blob/v1.1.0/.github/workflows/release.yml) produced the [v1.1.0 CLI release](https://github.com/Sanidhya14321/goh/releases/tag/v1.1.0).
 
-## Refresh the release catalogs
+## Check and refresh the release catalogs
+
+Run `npm run check:catalogs` to compare both checked-in catalogs with GitHub without changing the files. Run the matching refresh command when a published release changes.
 
 `data/engine.json` tracks public stable CLI releases from [Sanidhya14321/goh](https://github.com/Sanidhya14321/goh/releases/latest). The site shows uploaded CLI assets for macOS, Linux, and Windows. Binary links, sizes, and SHA-256 checksums refer to the same published version.
 

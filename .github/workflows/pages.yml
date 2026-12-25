@@ -31,8 +31,12 @@ jobs:
       - run: npm run check
       - run: npm test
       - name: Refresh public engine release metadata
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run refresh:engine
       - name: Refresh public desktop release metadata
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run refresh:downloads
       - uses: actions/configure-pages@v5
         id: pages
