@@ -14,8 +14,15 @@ export async function latestRelease(repository: string, fixture?: string): Promi
   return response.json();
 }
 
-export async function writeCatalog(file: string, catalog: unknown) {
+export async function updateCatalog(file: string, catalog: unknown, check = false) {
+  const contents = JSON.stringify(catalog, null, 2) + '\n';
+  if (check) {
+    if (await readFile(file, 'utf8') !== contents) {
+      throw new Error(`${file} differs from the GitHub release catalog. Run the matching refresh command.`);
+    }
+    return;
+  }
   const temporary = `${file}.${process.pid}.tmp`;
-  await writeFile(temporary, JSON.stringify(catalog, null, 2) + '\n');
+  await writeFile(temporary, contents);
   await rename(temporary, file);
 }
