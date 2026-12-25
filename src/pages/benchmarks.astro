@@ -6,7 +6,7 @@ import { readBenchmarkSets } from '../lib/benchmarks';
 import { taggedSource } from '../lib/site';
 
 const sets = readBenchmarkSets(import.meta.glob('../../data/benchmarks/*.json', { eager: true, import: 'default' }));
-const latest = sets[0];
+const latest = sets.find(({ spotlight }) => spotlight) ?? sets[0];
 const published = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 const reportDate = (date: string) => published.format(new Date(date));
 ---
@@ -16,6 +16,7 @@ const reportDate = (date: string) => published.format(new Date(date));
       <div>
         <h1 class="guide-title">See how GoHarness was measured</h1>
         <p><code>goh-bench</code> reruns hidden checks on a clean copy of each task with the agent’s changes applied. It records solved attempts, false completions, false verification, and usage. The published runs cover synthetic bugs, real library changes, and prompts from a simple greeting to a large-file fix.</p>
+        <p>The improvement rounds use <a href="https://github.com/Qihoo360/harness-bench">Harness-Bench</a>, a public benchmark with its own hidden checks, and show what each change to GoHarness did, including the ones that did not help.</p>
         <p><a href={`${taggedSource}/docs/BENCHMARKS.md#running`}>Benchmark methodology</a></p>
       </div>
       <SolveSpotlight report={latest} />
