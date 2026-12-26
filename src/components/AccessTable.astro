@@ -1,0 +1,25 @@
+---
+const actions = ['Read and search', 'Edit files in the project', 'Commands that only read', 'Other commands', 'Web and MCP'];
+const levels = [
+  { name: 'Ask', note: 'the default', cells: ['runs', 'asks', 'asks', 'asks', 'asks'] },
+  { name: 'Auto-edit', cells: ['runs', 'runs', 'sandbox', 'asks', 'asks'] },
+  { name: 'Auto', cells: ['runs', 'runs', 'sandbox', 'sandbox', 'asks'] },
+  { name: 'Full access', cells: ['runs', 'runs', 'runs', 'runs', 'runs'] },
+];
+const words: Record<string, string> = { runs: 'Runs', asks: 'Asks you', sandbox: 'Runs in the sandbox' };
+---
+<div class="table-scroll access" role="region" aria-label="What each access level allows" tabindex="0" data-draw>
+  <table>
+    <thead><tr><th scope="col">Access level</th>{actions.map((action) => <th scope="col">{action}</th>)}</tr></thead>
+    <tbody>{levels.map(({ name, note, cells }) => <tr>
+      <th scope="row">{name}{note && <small>{note}</small>}</th>
+      {cells.map((cell) => <td class={cell}>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+          {cell === 'asks' ? <path pathLength="1" d="M9 2.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13" /> : <path pathLength="1" d="m3 9.5 4 4 8-9" />}
+          {cell === 'sandbox' && <path pathLength="1" d="M1 1h16v16H1z" />}
+        </svg>
+        {words[cell]}
+      </td>)}
+    </tr>)}</tbody>
+  </table>
+</div>

@@ -8,13 +8,13 @@ const { title, description, page } = Astro.props as {
 };
 const canonical = Astro.site && page !== 'not-found' ? new URL(path(siteRoutes[page]), Astro.site) : undefined;
 const image = Astro.site && canonical ? new URL(path('social.png'), Astro.site) : undefined;
-const imageAlt = 'GoHarness, a local-first coding agent, alongside its terminal interface.';
+const imageAlt = 'GoHarness, a coding agent that shows what it checked, above the timeline of a recorded run.';
 ---
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{title}</title>
 <meta name="description" content={description} />
-<meta name="theme-color" content="#181715" />
+<meta name="theme-color" content="#0d2a22" />
 <link rel="icon" href={path('icon.svg')} type="image/svg+xml" />
 {canonical && image ? (
   <>

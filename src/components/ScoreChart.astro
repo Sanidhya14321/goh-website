@@ -1,0 +1,42 @@
+---
+import data from '../../data/harness-bench-paper.json';
+import { readPaper } from '../lib/benchmarks';
+const { agents, models, goharness, tasks } = readPaper(data);
+const first = models[0];
+const range = agents.map((_, index) => {
+  const scores = models.map((model) => model.scores[index]);
+  return { low: Math.min(...scores), high: Math.max(...scores) };
+});
+---
+<figure class="scores" data-draw data-scores>
+  <figcaption>
+    <span>Average score out of 100</span>
+    <label class="model-pick" hidden>Model
+      <select>{models.map(({ name, scores }) => <option value={scores.join(' ')}>{name}</option>)}</select>
+    </label>
+  </figcaption>
+  <h3>Published by the benchmark's authors, <span data-model-name>{first.name}</span>, {tasks} tasks</h3>
+  <ul class="score-list">
+    {agents.map(({ name }, index) => <li>
+      <span class="score-name">{name}</span>
+      <svg class="score-line" aria-hidden="true">
+        <line class="axis" x1="0" x2="100%" y1="50%" y2="50%" />
+        <line class="span" x1={`${range[index].low}%`} x2={`${range[index].high}%`} y1="50%" y2="50%" />
+        <circle cx={`${first.scores[index]}%`} cy="50%" r="6" />
+      </svg>
+      <output class="score-value">{first.scores[index].toFixed(1)}</output>
+    </li>)}
+  </ul>
+  <h3>Measured by us with a much smaller model, {goharness.model}, {goharness.tasks} of {tasks} tasks</h3>
+  <ul class="score-list own">
+    <li>
+      <span class="score-name">GoHarness</span>
+      <svg class="score-line" aria-hidden="true">
+        <line class="axis" x1="0" x2="100%" y1="50%" y2="50%" />
+        <circle cx={`${goharness.score}%`} cy="50%" r="6" />
+      </svg>
+      <span class="score-value">{goharness.score.toFixed(1)}</span>
+    </li>
+  </ul>
+  <p class="fine">Each thick line shows an agent's lowest and highest average across the ten models in the paper.</p>
+</figure>

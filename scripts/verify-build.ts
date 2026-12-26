@@ -27,19 +27,18 @@ try {
     const start = readFileSync(join(out, 'get-started/index.html'), 'utf8');
     const verification = readFileSync(join(out, 'verification/index.html'), 'utf8');
     const benchmarks = readFileSync(join(out, 'benchmarks/index.html'), 'utf8');
-    assert.ok(home.includes('Resolve coding tasks with checks you can inspect.'));
+    assert.ok(home.includes('A coding agent that shows what it checked') && home.includes('--hello---world-'));
     assert.ok(start.includes('GOH_INSTALL_DIR') && start.includes('/providers') && start.includes('/models'));
     assert.ok(verification.includes('id="access-settings"') && verification.includes('What stays on your machine'));
-    assert.ok(home.includes('11.9k to 9.8k tokens per attempt'));
-    assert.ok(home.includes('Website beta') && downloads.includes('Website beta'));
-    assert.ok(downloads.includes('GoHarness Desktop Beta'));
+    assert.ok(home.includes('Website beta'));
+    assert.equal(downloads.includes('GoHarness Desktop Beta'), state === 'complete');
 
     assert.ok(home.includes('href="/goh-website/downloads/"'));
     assert.ok(home.includes('href="/goh-website/icon.svg"'));
     assert.ok(home.includes('/goh-website/_astro/'));
-    assert.ok(benchmarks.includes('14 (74%)') && benchmarks.includes('20 (77%)') && benchmarks.includes('56 (100%)'));
-    assert.ok(benchmarks.includes('/blob/v1.1.0/docs/BENCHMARKS.md#results'));
-    assert.ok(benchmarks.includes('Real-project fixes') && benchmarks.includes('id="harness-bench-rounds-unseen-tasks"'));
+    assert.ok(benchmarks.includes('Claude Code') && benchmarks.includes('Qwen3.8-27B') && benchmarks.includes('CC BY 4.0'));
+    assert.ok(benchmarks.includes('id="harness-bench-rounds-unseen-tasks"'));
+    for (const html of [home, benchmarks]) assert.doesNotMatch(html, /gpt-6\.[12]-sol/);
     const site = 'https://fixture-owner.github.io/goh-website';
     const pages = [[home, '/'], [start, '/get-started/'], [verification, '/verification/'], [downloads, '/downloads/'], [benchmarks, '/benchmarks/']];
     for (const [html, route] of pages) {
@@ -69,10 +68,10 @@ try {
     const policy = vercel.headers[0].headers.find(({ key }: { key: string }) => key === 'Content-Security-Policy').value;
     assert.ok(policy.includes(`script-src '${integrity}'`));
     assert.ok(policy.includes("style-src 'self'; style-src-attr 'none'"));
-    for (const [html, route] of pages) {
+    for (const [html] of pages) {
       assert.doesNotMatch(html, /api\.github\.com|\/Users\/|<style\b|\sstyle="/);
       const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/g) ?? [];
-      assert.equal(scripts.length, route === '/get-started/' || route === '/benchmarks/' ? 1 : 0);
+      assert.equal(scripts.length, 1);
       for (const script of scripts) {
         assert.ok(script.startsWith('<script src="/goh-website/interactions.js"'));
         assert.ok(script.includes(`integrity="${integrity}"`));
@@ -82,18 +81,16 @@ try {
 
     const stableBase = `https://github.com/${repo}/releases/`;
     if (state === 'complete') {
-      assert.ok(downloads.includes('Desktop Beta packages available'));
+      assert.ok(downloads.includes('Desktop Beta packages'));
       for (const { name } of packages) {
         assert.ok(downloads.includes(`${stableBase}download/v2.3.4/${name}`));
       }
       assert.ok(downloads.includes('v2.3.4 · 11.4 MiB'));
       assert.ok(downloads.includes(`${stableBase}tag/v2.3.4`));
       assert.ok(downloads.includes(`${engineGitHub}/releases/tag/v1.1.0`));
-      assert.ok(downloads.includes('bundles <a'));
+      assert.ok(downloads.includes('The installer includes <a'));
       assert.ok(downloads.includes('ab'.repeat(32)));
     } else {
-      assert.ok(downloads.includes('Desktop downloads unavailable'));
-      assert.ok(downloads.includes(state === 'partial' ? 'missing required packages' : 'no public Desktop Beta packages'));
       assert.ok(!downloads.includes(stableBase));
       assert.ok(!downloads.includes('v2.3.4'));
     }

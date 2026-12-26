@@ -1,0 +1,30 @@
+---
+import run from '../../data/recorded-run.json';
+const end = run.seconds;
+const place = (at: number) => `${(at / end * 100).toFixed(2)}%`;
+const words: Record<string, string> = { done: 'done', failed: 'failed', refused: 'refused', passed: 'passed' };
+---
+<figure class="run" data-run={end}>
+  <div class="run-bar">
+    <p class="run-prompt"><span aria-hidden="true">›</span> {run.prompt}</p>
+    <button class="run-replay" type="button" hidden>Replay</button>
+  </div>
+  <svg class="run-strip" aria-hidden="true">
+    <line class="run-axis" x1="0" x2="100%" y1="50%" y2="50%" />
+    <rect class="run-progress" y="50%" height="1.5" width="100%" />
+    {run.steps.map(({ at, state }) => <line class:list={['run-tick', state]} data-at={at} x1={place(at)} x2={place(at)} y1="25%" y2="75%" />)}
+  </svg>
+  <ol class="run-steps">
+    {run.steps.map(({ at, tool, target, result, state }) => <li class={state} data-at={at}>
+      <span class="run-time">{at.toFixed(1)} s</span>
+      <span class="run-call"><b>{tool}</b> {target}</span>
+      <span class="run-result"><span class="run-state">{words[state]}</span> {result}</span>
+    </li>)}
+    <li class="verdict" data-at={end}>
+      <span class="run-time">{end.toFixed(1)} s</span>
+      <span class="run-call"><b>outcome</b> verified</span>
+      <span class="run-result">by <code>go test -v ./...</code>, exit code 0</span>
+    </li>
+  </ol>
+  <figcaption>A real run of GoHarness {run.version} with <code>{run.model}</code> on one Mac, 26 December 2026. Edits and commands were approved in advance. Playback is faster than the {Math.round(end)} seconds it took. We recorded three takes: two ended verified, and one stopped on an empty reply from the model.</figcaption>
+</figure>

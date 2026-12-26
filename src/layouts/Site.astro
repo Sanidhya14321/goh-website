@@ -3,17 +3,13 @@ import config from '../../vercel.json';
 import Metadata from '../components/Metadata.astro';
 import Icon from '../components/Icon.astro';
 import { path, siteRoutes, upstream, type SitePage } from '../lib/site';
-import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow/latin-600.css';
-import '@fontsource/barlow/latin-700.css';
-import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource-variable/archivo/standard.css';
 import '../styles/site.css';
 
 const { title, description, page } = Astro.props as { title: string; description: string; page: SitePage };
-const interactive = page === 'start' || page === 'benchmarks';
 const scriptIntegrity = config.headers.flatMap(({ headers }) => headers)
   .find(({ key }) => key === 'Content-Security-Policy')?.value.match(/script-src '(sha384-[^']+)'/)?.[1];
-if (interactive && !scriptIntegrity) throw new Error('Missing CSP hash for interactions.js');
+if (!scriptIntegrity) throw new Error('Missing CSP hash for interactions.js');
 const navigation = [
   { key: 'start', label: 'Get started' },
   { key: 'downloads', label: 'Downloads' },
@@ -25,13 +21,13 @@ const navigation = [
 <html lang="en">
   <head>
     <Metadata {title} {description} {page} />
-    {interactive && <script is:inline src={path('interactions.js')} integrity={scriptIntegrity} defer></script>}
+    <script is:inline src={path('interactions.js')} integrity={scriptIntegrity} defer></script>
   </head>
-  <body>
+  <body class={page}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="brand" href={path()} aria-label="GoHarness Website beta home"><span class="brand-mark"><Icon name="terminal" size={19} /></span>GoHarness <span class="site-beta">Website beta</span></a>
+        <a class="brand" href={path()} aria-label="GoHarness home"><Icon name="terminal" size={20} />GoHarness</a>
         <nav aria-label="Main navigation">
           {navigation.map(({ key, label }) => <a href={path(siteRoutes[key])} aria-current={page === key ? 'page' : undefined}>{label}</a>)}
         </nav>
@@ -41,9 +37,9 @@ const navigation = [
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <a class="brand" href={path()}><span class="brand-mark"><Icon name="terminal" size={17} /></span>GoHarness</a>
+        <a class="brand" href={path()}><Icon name="terminal" size={18} />GoHarness</a>
         <div><a href={path('downloads/')}>Downloads</a><a href={upstream}>Source on GitHub</a></div>
-        <p class="site-status">GoHarness website beta</p>
+        <p class="site-status">Website beta</p>
       </div>
     </footer>
   </body>

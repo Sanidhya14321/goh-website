@@ -20,26 +20,17 @@ const platformInfo = [
   { id: 'windows', name: 'Windows', instruction: 'Open the EXE installer and follow the setup prompts.' },
 ] as const;
 ---
-<Site title="Download GoHarness" description="Get the GoHarness CLI for macOS, Linux, and Windows, and check package availability for GoHarness Desktop Beta." page="downloads">
-  <section class="shell download-intro">
-    <div>
-      <h1>Download GoHarness</h1>
-      <p>Get the CLI or find a Desktop package for your operating system and processor.</p>
-      <nav class="download-jump" aria-label="GoHarness editions"><a href="#cli" class="button primary">CLI downloads</a><a href="#desktop" class="button secondary">Desktop Beta packages</a></nav>
-    </div>
-    <aside class:list={['release-status', { ready: complete }]} aria-labelledby="release-status-title">
-      <h2 id="release-status-title"><span class="status-dot" aria-hidden="true"></span>{complete ? 'Desktop Beta packages available' : 'Desktop downloads unavailable'}</h2>
-      {catalog.status === 'absent' && <p>There are no public Desktop Beta packages on the main release channel yet.</p>}
-      {catalog.status === 'partial' && <p>The latest stable release is missing required packages. Downloads will open when the release is complete.</p>}
-      {complete && <p><a href={`https://github.com/${catalog.repository}/releases/tag/${encodeURIComponent(catalog.tag)}`}>Desktop {catalog.tag} on GitHub</a>{catalog.engineTag && <> bundles <a href={`${engineGitHub}/releases/tag/${catalog.engineTag}`}>GoHarness {catalog.engineTag}</a></>}.</p>}
-    </aside>
-  </section>
+<Site title="Download GoHarness" description="Download the GoHarness command-line program for macOS, Linux and Windows." page="downloads">
+  <header class="shell page-head">
+    <h1>Download GoHarness</h1>
+    <p>One file for your system, with no other software to install. To have it put on your path, <a href={path(siteRoutes.start)}>use an installer or a package manager</a>.</p>
+    {complete && <p><a href="#desktop">Desktop Beta packages</a></p>}
+  </header>
   <div class="shell downloads">
     <EngineDownloads />
-    <p class="download-help"><a href={path(siteRoutes.start)}>Install GoHarness and run your first task</a></p>
-    <section class="download-section desktop-packages" id="desktop" aria-labelledby="desktop-title">
+    {complete && <section class="download-section desktop-packages" id="desktop" aria-labelledby="desktop-title">
       <div class="download-section-heading">
-        <div><h2 id="desktop-title">GoHarness Desktop Beta</h2><p>Standalone app for macOS, Ubuntu, and Windows. The installer includes the GoHarness engine.</p></div>
+        <div><h2 id="desktop-title">GoHarness Desktop Beta</h2><p>Standalone app for macOS, Ubuntu, and Windows. The installer includes {catalog.engineTag ? <a href={`${engineGitHub}/releases/tag/${catalog.engineTag}`}>GoHarness {catalog.engineTag}</a> : 'the GoHarness engine'}. <a href={`https://github.com/${catalog.repository}/releases/tag/${encodeURIComponent(catalog.tag)}`}>Desktop {catalog.tag} on GitHub</a>.</p></div>
         <a href={`https://github.com/${config.repository}`}>Desktop source on GitHub</a>
       </div>
     <nav class="jump-nav" aria-label="Operating systems">
@@ -50,12 +41,12 @@ const platformInfo = [
         <h2 id={`${id}-title`}><Icon name={id} size={24} />{name}</h2>
         <ul class="package-list">
           {packages.filter((item) => item.platform === id).map((item) => {
-            const asset = complete ? catalog.assets.find(({ variant }) => variant === item.id) : undefined;
-            const url = complete && asset ? packageLink(catalog.repository, catalog.tag, item.name) : undefined;
+            const asset = catalog.assets.find(({ variant }) => variant === item.id);
+            const url = asset ? packageLink(catalog.repository, catalog.tag, item.name) : undefined;
             return (
               <li>
                 <div class="package-title"><strong>{item.arch}</strong><span>.{item.format.toLowerCase()}</span></div>
-                {url && asset && complete ? (
+                {url && asset ? (
                   <>
                     <a class="button primary package-button" href={url} aria-label={`Download ${name} · ${item.arch}`}><Icon name="download" size={17} /> Download</a>
                     <div class="asset-meta">
@@ -63,7 +54,7 @@ const platformInfo = [
                       {asset.digest && <details><summary>SHA-256</summary><code class="disclosure-content">{asset.digest.split(':')[1]}</code></details>}
                     </div>
                   </>
-                ) : <span class="package-unavailable">{complete ? 'Unavailable in this release' : 'Unavailable'}</span>}
+                ) : <span class="package-unavailable">Unavailable in this release</span>}
               </li>
             );
           })}
@@ -74,6 +65,6 @@ const platformInfo = [
         </div>
       </section>
     ))}
-    </section>
+    </section>}
   </div>
 </Site>

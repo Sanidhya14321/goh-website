@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { readBenchmarkSets, solveRate } from '../src/lib/benchmarks.ts';
+import { readBenchmarkSets, readPaper } from '../src/lib/benchmarks.ts';
 import { engineFromLatest } from '../src/lib/engine.ts';
 import { catalogFromLatest, configSchema, packages, readCatalog } from '../src/lib/downloads.ts';
 
@@ -54,25 +54,25 @@ test('catalog validation rejects a wrong repository and an incomplete complete c
   assert.throws(() => readCatalog({ ...catalog, assets: [] }, config));
 });
 
-test('reviewed benchmark files retain their own version and use coherent cohorts', () => {
-  const name = 'engine-1-1-0';
-  const file = `../data/benchmarks/${name}.json`;
+test('benchmark files keep their order, match their name and chart numeric cells', () => {
+  const file = '../data/benchmarks/harness-bench-rounds.json';
   const seed = json(file);
-  const newFile = '../data/benchmarks/next-report.json';
-  const next = { ...seed, id: 'next-report', published: '2026-11-24' };
-  const [newest, oldest] = readBenchmarkSets({ [file]: seed, [newFile]: next });
-  assert.equal(newest.id, 'next-report');
-  assert.equal(oldest.id, name);
-  assert.ok(oldest.sections.every(({ sources }) => sources.some(({ url }) => url.includes('/blob/v1.1.0/'))));
-  assert.equal(solveRate(14, 19), 74);
-  assert.equal(solveRate(20, 26), 77);
-  seed.sections[0].result.rows[0].solved = 23;
-  assert.throws(() => readBenchmarkSets({ [file]: seed }));
-  const wrongSpotlight = { ...next, spotlight: { ...next.spotlight, rows: [3, 99] } };
-  assert.throws(() => readBenchmarkSets({ [newFile]: wrongSpotlight }));
-  next.sections = json(file).sections;
-  next.sections[1].result.charts[0].columns = [1, 9];
-  assert.throws(() => readBenchmarkSets({ [newFile]: next }));
+  const nextFile = '../data/benchmarks/next-report.json';
+  const next = { ...json(file), id: 'next-report', published: '2027-01-04' };
+  assert.deepEqual(readBenchmarkSets({ [file]: seed, [nextFile]: next }).map(({ id }) => id), ['next-report', seed.id]);
+  assert.throws(() => readBenchmarkSets({ [nextFile]: seed }));
+  next.sections[0].result.charts[0].columns = [1, 9];
+  assert.throws(() => readBenchmarkSets({ [nextFile]: next }));
+});
+
+test('published scores have one value per agent, and ours matches the measured groups', () => {
+  const paper = json('../data/harness-bench-paper.json');
+  const { goharness } = readPaper(paper);
+  const [, read, scored] = json('../data/benchmarks/harness-bench-rounds.json').sections
+    .find(({ id }: { id: string }) => id === 'full-run').result.rows[0];
+  assert.equal(goharness.score, Number(((84 * read + 81 * scored) / 165).toFixed(1)));
+  paper.models[0].scores.pop();
+  assert.throws(() => readPaper(paper));
 });
 
 test('engine catalog follows the stable tag and only exposes recognized uploaded assets', () => {

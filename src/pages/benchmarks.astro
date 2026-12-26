@@ -1,38 +1,93 @@
 ---
 import Site from '../layouts/Site.astro';
+import Bars from '../components/Bars.astro';
 import BenchmarkSection from '../components/BenchmarkSection.astro';
-import SolveSpotlight from '../components/SolveSpotlight.astro';
-import { readBenchmarkSets } from '../lib/benchmarks';
-import { taggedSource } from '../lib/site';
+import ScoreChart from '../components/ScoreChart.astro';
+import paperData from '../../data/harness-bench-paper.json';
+import { readBenchmarkSets, readPaper } from '../lib/benchmarks';
 
 const sets = readBenchmarkSets(import.meta.glob('../../data/benchmarks/*.json', { eager: true, import: 'default' }));
-const latest = sets.find(({ spotlight }) => spotlight) ?? sets[0];
-const published = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
-const reportDate = (date: string) => published.format(new Date(date));
+const paper = readPaper(paperData);
+const record = 'https://github.com/Sanidhya14321/goh/blob/1e1c8da507818c64affa87032bc0b987612c8d5f/docs/BENCHMARKS.md';
+const differences = [
+  ['Model', 'Qwen3.5-4B, 4 billion parameters', 'Ten models. The smallest with a stated size has 27 billion'],
+  ['Tasks', '165 of 274. We stopped the run early', 'All 274'],
+  ['Turn limit', '60', '150'],
+  ['Time limit', '10 minutes per task', 'Not stated in the paper'],
+  ['Context window', '32,768 tokens', 'Up to 200,000 tokens before an agent shortens it'],
+  ['Attempts', 'One per task', 'One per task'],
+];
+const changes = [
+  { round: '2', change: 'Continue after a reply was cut off. Report data files it could not read', score: '18.2 to 24.2', range: '-2.1 to 13.2', kept: true },
+  { round: '3', change: 'Point the model to edits when it rewrites a whole file', score: '18.2 to 20.5', range: '-4.5 to 8.7', kept: true },
+  { round: '4', change: 'Show bad table rows by column. Redirect a repeated call', score: '18.2 to 18.1', range: '-9.1 to 9.0', kept: true },
+  { round: '5', change: 'Ask again after an empty reply. Runs that finished rose from 20% to 78%', score: '15.8 to 21.1', range: '-1.5 to 12.4', kept: true },
+  { round: '6', change: "Count replies with the provider's token count. A rerun of the same version scored 25.1", score: '15.8 to 31.0', range: '6.4 to 24.6', kept: true },
+  { round: '7', change: 'Hide earlier tries that failed the same way', score: '22.5 to 22.3', range: '-7.5 to 7.9', kept: false },
+  { round: '8', change: "Send the model's reasoning back, and check documents against the request", score: '25.1 to 26.1', range: '-8.6 to 12.3', kept: false },
+];
 ---
-<Site title="See how GoHarness was measured | GoHarness" description="Published GoHarness solve rates, token use, latency, and benchmark methodology." page="benchmarks">
-  <div class="shell reports" id="benchmark-results">
-    <div class="evidence-intro">
-      <div>
-        <h1 class="guide-title">See how GoHarness was measured</h1>
-        <p><code>goh-bench</code> reruns hidden checks on a clean copy of each task with the agent’s changes applied. It records solved attempts, false completions, false verification, and usage. The published runs cover synthetic bugs, real library changes, and prompts from a simple greeting to a large-file fix.</p>
-        <p>The improvement rounds use <a href="https://github.com/Qihoo360/harness-bench">Harness-Bench</a>, a public benchmark with its own hidden checks, and show what each change to GoHarness did, including the ones that did not help.</p>
-        <p><a href={`${taggedSource}/docs/BENCHMARKS.md#running`}>Benchmark methodology</a></p>
+<Site title="Benchmarks | GoHarness" description="Harness-Bench scores for Claude Code, Codex, OpenCode and other agents, next to what GoHarness scored with a small local model." page="benchmarks">
+  <div class="shell page">
+    <header class="page-head">
+      <h1>Benchmarks</h1>
+      <p><a href="https://github.com/Qihoo360/harness-bench">Harness-Bench</a> gives coding agents the same office, data, operations and software tasks and grades the files they leave behind. A task earns partial credit, so the score is an average out of 100.</p>
+    </header>
+
+    <section class="section" aria-labelledby="agents" data-draw>
+      <div class="section-head">
+        <h2 id="agents">Scores for other agents</h2>
+        <p>No one has published a score for Claude Code, or any other agent here, with the 4-billion-parameter model we use. The published scores use larger models, so the two groups below do not rank GoHarness against the others.</p>
       </div>
-      <SolveSpotlight report={latest} />
-    </div>
-    {sets.length > 1 && <nav class="report-archive" aria-label="Benchmark reports">
-      {sets.map((set) => <a href={`#${set.id}`}>{set.title}</a>)}
-    </nav>}
-    {sets.map((set) => <article class="benchmark-set" id={set.id} aria-labelledby={`${set.id}-title`}>
-      <header class="set-header">
-        <h3 id={`${set.id}-title`}>{set.title}</h3>
-        <time datetime={set.published}>{reportDate(set.published)}</time>
-      </header>
-      <nav class="jump-nav" aria-label={`Sections in ${set.title}`}>
-        {set.sections.map((section) => <a href={`#${set.id}-${section.id}`}>{section.title}</a>)}
-      </nav>
-      {set.sections.map((section) => <BenchmarkSection section={section} anchor={`${set.id}-${section.id}`} />)}
-    </article>)}
+      <ScoreChart />
+      <div class="table-scroll" role="region" aria-labelledby="differences-caption" tabindex="0">
+        <table>
+          <caption id="differences-caption">Why the two groups cannot be compared directly</caption>
+          <thead><tr><td></td><th scope="col">GoHarness, our run</th><th scope="col">Other agents, the paper</th></tr></thead>
+          <tbody>{differences.map(([name, ours, theirs]) => <tr><th scope="row">{name}</th><td>{ours}</td><td>{theirs}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <details class="round">
+        <summary><span>All published scores</span></summary>
+        <div class="disclosure-content">
+          <div class="table-scroll" role="region" aria-labelledby="paper-caption" tabindex="0">
+            <table>
+              <caption id="paper-caption">Average score on {paper.tasks} general tasks</caption>
+              <thead><tr><th scope="col">Model</th>{paper.agents.map(({ name, version }) => <th scope="col">{name}<small>{version}</small></th>)}</tr></thead>
+              <tbody>{paper.models.map(({ name, scores }) => <tr><th scope="row">{name}</th>{scores.map((score) => <td>{score.toFixed(1)}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <p class="fine">Published scores: Yao et al., <a href={paper.source}>Harness-Bench, version 2</a>, <a href={paper.table}>Table 2 and Table 5</a>, 15 October 2026, CC BY 4.0. Our score: <a href={`${record}#harness-bench-rounds-with-a-small-local-model`}>benchmark record</a>, 24 and 25 December 2026, using a development build that is newer than v1.1.0.</p>
+    </section>
+
+    <section class="section split" aria-labelledby="requests" data-draw>
+      <div class="section-head">
+        <h2 id="requests">Size of the first request</h2>
+        <p>A local stand-in for a model recorded what each agent sends for "hello". No model ran, so the result does not depend on one. Tokens are counted with <code>o200k_base</code>.</p>
+        <p class="fine">GoHarness and Claude Code were measured on 26 December 2026. OpenCode was measured on 23 November 2026. <a href={`${record}#other-harnesses`}>How it is measured</a></p>
+      </div>
+      <Bars title="Tokens in the first request" values={[{ label: 'GoHarness 1.1.0', value: 2278, own: true }, { label: 'OpenCode 1.19.5', value: 7212 }, { label: 'Claude Code 2.1.352', value: 13083 }]} maximum={13083} unit="tokens" />
+    </section>
+
+    <section class="section" aria-labelledby="rounds" data-draw>
+      <div class="section-head">
+        <h2 id="rounds">What our changes did</h2>
+        <p>We read the logs of failed tasks, change GoHarness, and run the same ten tasks again with the same small model. Most changes made no measurable difference. The kept ones are on the main branch and are not in v1.1.0.</p>
+      </div>
+      <div class="table-scroll" role="region" aria-labelledby="changes-caption" tabindex="0">
+        <table class="changes">
+          <caption id="changes-caption">Each round against its baseline</caption>
+          <thead><tr><th scope="col">Round</th><th scope="col">Change</th><th scope="col">Score</th><th scope="col">95% range of the difference</th><th scope="col">Result</th></tr></thead>
+          <tbody>{changes.map(({ round, change, score, range, kept }) => <tr><th scope="row">{round}</th><td>{change}</td><td class="nowrap">{score}</td><td class="nowrap">{range}</td><td>{kept ? 'Kept' : 'Removed'}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p class="fine">A range that includes zero means the difference may be chance. Rounds 2 to 4 ran with the model's thinking off, and later rounds with it on, so the baselines differ.</p>
+      {sets.map((set) => <div class="rounds" id={set.id}>
+        <h3>Full measurements</h3>
+        {set.sections.map((section) => <BenchmarkSection section={section} anchor={`${set.id}-${section.id}`} />)}
+      </div>)}
+    </section>
   </div>
 </Site>
