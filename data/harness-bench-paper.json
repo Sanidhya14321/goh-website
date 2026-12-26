@@ -1,0 +1,28 @@
+{
+  "source": "https://arxiv.org/abs/2605.27922v2",
+  "table": "https://arxiv.org/html/2605.27922v2",
+  "published": "2026-10-15",
+  "tasks": 274,
+  "agents": [
+    { "name": "Claude Code", "version": "2.1.220" },
+    { "name": "Codex", "version": "0.145.0" },
+    { "name": "OpenCode", "version": "1.18.8" },
+    { "name": "OpenClaw", "version": "2026.5.26" },
+    { "name": "Hermes", "version": "2026.7.20" },
+    { "name": "Goose", "version": "1.44.0" },
+    { "name": "Nanobot", "version": "0.3.0" }
+  ],
+  "models": [
+    { "name": "Qwen3.8-27B", "scores": [61.7, 62.4, 65.1, 58.3, 61.8, 25.9, 34.3] },
+    { "name": "Gemma-4-31B", "scores": [59.0, 58.9, 59.3, 58.8, 59.6, 52.7, 52.2] },
+    { "name": "DeepSeek-V4-Flash", "scores": [64.8, 68.3, 66.2, 66.8, 67.4, 65.9, 60.9] },
+    { "name": "DeepSeek-V4-Pro", "scores": [68.7, 69.5, 69.0, 64.3, 67.3, 66.0, 64.9] },
+    { "name": "GLM-5.3-Flash", "scores": [66.3, 64.8, 69.5, 69.0, 67.4, 69.9, 67.2] },
+    { "name": "GLM-5.3", "scores": [68.7, 68.6, 70.3, 67.4, 66.3, 68.0, 61.8] },
+    { "name": "Kimi-K3", "scores": [60.0, 65.1, 69.5, 67.3, 68.2, 67.0, 65.2] },
+    { "name": "GPT-5.6 Luna", "scores": [69.5, 67.3, 66.9, 67.8, 68.0, 68.3, 64.5] },
+    { "name": "GPT-5.6 Terra", "scores": [68.5, 66.8, 67.1, 67.9, 68.4, 69.6, 64.2] },
+    { "name": "GPT-5.6 Sol", "scores": [71.6, 69.8, 71.0, 73.1, 71.2, 71.5, 66.5] }
+  ],
+  "goharness": { "model": "Qwen3.5-4B", "score": 24.7, "tasks": 165 }
+}

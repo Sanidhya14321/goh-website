@@ -11,24 +11,8 @@ const source = z.object({
   url: z.url().refine((value) => /^https:\/\/github\.com\/Sanidhya14321\/goh\/(?:blob|tree)\/(?:v\d+\.\d+\.\d+[-\w.]*|[a-f0-9]{40})\//.test(value)),
 }).strict();
 
-const runs = z.object({
-  kind: z.literal('live-solves'),
-  grading: text,
-  rows: z.array(z.object({
-    name: text, harness: text, model: text, taskCount: positive, taskNotes: text,
-    attempts: positive, solved: z.number().int().nonnegative(),
-    falseCompletions: z.number().int().nonnegative(), toolCalls: number, seconds: number,
-  }).strict()).min(1),
-}).superRefine(({ rows }, ctx) => {
-  rows.forEach((row, index) => {
-    if (row.attempts < row.taskCount || row.solved + row.falseCompletions > row.attempts) {
-      ctx.addIssue({ code: 'custom', path: ['rows', index], message: 'Inconsistent task or attempt totals' });
-    }
-  });
-});
-
 const measurements = z.object({
-  kind: z.enum(['live-efficiency', 'loopback', 'machine']),
+  kind: z.literal('live-efficiency'),
   columnLabels: z.array(text).min(2),
   rows: z.array(z.array(cell)).min(1),
   charts: z.array(z.object({
@@ -55,7 +39,7 @@ const sectionSchema = z.object({
   methodology: text,
   note: text.optional(),
   sources: z.array(source).min(1),
-  result: z.union([runs, measurements]),
+  result: measurements,
 }).strict();
 
 const benchmarkSchema = z.object({
@@ -64,21 +48,8 @@ const benchmarkSchema = z.object({
   title: text,
   published: z.iso.date(),
   sections: z.array(sectionSchema).min(1),
-  spotlight: z.object({
-    title: text,
-    section: slug,
-    rows: z.array(z.number().int().nonnegative()).min(2),
-    description: text,
-  }).strict().optional(),
 }).strict()
-  .refine(({ sections }) => new Set(sections.map(({ id }) => id)).size === sections.length, 'Section IDs must be unique')
-  .refine(({ sections, spotlight }) => {
-    if (!spotlight) return true;
-    const result = sections.find(({ id }) => id === spotlight.section)?.result;
-    return result?.kind === 'live-solves' &&
-      new Set(spotlight.rows).size === spotlight.rows.length &&
-      spotlight.rows.every((index) => index < result.rows.length);
-  }, { path: ['spotlight'], message: 'Spotlight must reference distinct rows from a solve-rate section' });
+  .refine(({ sections }) => new Set(sections.map(({ id }) => id)).size === sections.length, 'Section IDs must be unique');
 
 export type BenchmarkSet = z.infer<typeof benchmarkSchema>;
 export type BenchmarkSection = z.infer<typeof sectionSchema>;
@@ -96,13 +67,15 @@ export function readBenchmarkSets(files: Record<string, unknown>): BenchmarkSet[
   return sets.sort((a, b) => b.published.localeCompare(a.published) || a.id.localeCompare(b.id));
 }
 
-export function solveRate(solved: number, attempts: number): number {
-  return Math.round(solved / attempts * 100);
-}
+const score = z.number().min(0).max(100);
+const paperSchema = z.object({
+  source: z.url(),
+  table: z.url(),
+  published: z.iso.date(),
+  tasks: positive,
+  agents: z.array(z.object({ name: text, version: text }).strict()).min(2),
+  models: z.array(z.object({ name: text, scores: z.array(score) }).strict()).min(1),
+  goharness: z.object({ model: text, score, tasks: positive }).strict(),
+}).strict().refine(({ agents, models }) => models.every(({ scores }) => scores.length === agents.length), 'Expected one score per agent');
 
-export const categoryLabels = {
-  'live-solves': 'Live model · Solve rates',
-  'live-efficiency': 'Live model · Efficiency',
-  loopback: 'Loopback · Request size',
-  machine: 'Single machine · Harness speed',
-};
+export const readPaper = (data: unknown) => paperSchema.parse(data);

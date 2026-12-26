@@ -14,8 +14,7 @@
     "refresh:engine": "node scripts/refresh-engine.ts"
   },
   "dependencies": {
-    "@fontsource/barlow": "^5.3.0",
-    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource-variable/archivo": "^6.0.0",
     "astro": "^7.4.13",
     "zod": "^4.6.7"
   },

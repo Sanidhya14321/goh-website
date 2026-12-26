@@ -1,81 +1,90 @@
 ---
-import { Image } from 'astro:assets';
-import terminal from '../assets/goh-terminal.png';
 import Site from '../layouts/Site.astro';
-import Icon from '../components/Icon.astro';
+import RecordedRun from '../components/RecordedRun.astro';
+import AccessTable from '../components/AccessTable.astro';
+import Bars from '../components/Bars.astro';
 import { path, siteRoutes, taggedSource, upstream, userGuide } from '../lib/site';
 
+const outcomes = [
+  { name: 'Verified', state: 'passed', text: 'A test, build, lint, type check, assertion or program run passed after the last change. The record keeps the command and its exit code.' },
+  { name: 'Unverified', state: 'refused', text: 'Files changed, and no check that counts has passed on them.' },
+  { name: 'Failed verification', state: 'failed', text: 'The check you configured still fails after the repair attempts you allowed.' },
+  { name: 'No changes', state: 'done', text: 'The run ended without changing a file.' },
+];
 const features = [
-  {
-    title: 'See the check behind a change',
-    description: 'GoHarness records whether the run changed files, which check ran, and how it finished. Configure your own test or build command and let the agent attempt a repair if it fails.',
-    link: path(siteRoutes.verification),
-    label: 'How verification works',
-  },
-  {
-    title: 'Review proposed edits and tool actions',
-    description: 'Inspect an edit’s diff or a shell command’s working directory before deciding whether to approve it. Choose how much GoHarness can do automatically in a session, project, or specific folder.',
-    link: path(siteRoutes.verification) + '#access-settings',
-    label: 'Permissions and access settings',
-  },
-  {
-    title: 'Resume work from a local journal',
-    description: 'Reopen an earlier session, branch a conversation, export a transcript, or recover readable history from a damaged journal. Interrupted tools require review before you continue.',
-    link: `${userGuide}#sessions-and-recovery`,
-    label: 'Sessions and recovery',
-  },
-  {
-    title: 'Choose how to run it',
-    description: 'Work interactively in the terminal, stream versioned events from the CLI or local HTTP API, or connect through Agent Client Protocol.',
-    link: `${taggedSource}/README.md#interfaces`,
-    label: 'GoHarness interfaces',
-  },
+  { name: 'Models', text: 'Sign in with ChatGPT, or use an API key for Anthropic, OpenAI, OpenRouter, Google Gemini or Groq. Ollama runs models on your own machine. Any endpoint that speaks a supported protocol also works.', link: '#providers' },
+  { name: 'Edits', text: 'An edit is refused if the file changed since the model read it, or if the text to replace matches more than one place. /undo restores the files that the last turn edited.', link: '#file-editing' },
+  { name: 'Sandbox', text: 'On macOS and Linux, commands can run in a sandbox that writes only to your project, temporary folders and paths you list. Windows has no sandbox, so Auto-edit and Auto ask before each command there.', link: '#shell-sandbox' },
+  { name: 'Sessions', text: 'Each session is a journal on your disk. You can resume, fork, export or repair it. A tool call that was interrupted is never repeated without you.', link: '#sessions-and-recovery' },
+  { name: 'Scripts and editors', text: 'goh run prints JSON events for scripts. A local HTTP API and an Agent Client Protocol adapter connect other programs and editors.', link: '#headless-cli' },
+  { name: 'Extensions', text: 'Add MCP servers, language servers, formatters, hooks, skills, custom commands and subagents.', link: '#mcp' },
+];
+const requests = [
+  { label: 'GoHarness 1.1.0', value: 2278, own: true },
+  { label: 'OpenCode 1.19.5', value: 7212 },
+  { label: 'Claude Code 2.1.352', value: 13083 },
 ];
 ---
-<Site title="GoHarness | Local-first coding agent" description="Run GoHarness locally, review proposed changes, and inspect the checks behind each coding task." page="home">
-  <section class="shell overview home-overview">
-    <div class="overview-copy">
-      <h1>Resolve coding tasks with checks you can inspect.</h1>
-      <p class="hero-detail">GoHarness is an open-source coding agent that runs on your machine. Open it in a terminal, run it from a script, or connect an editor through ACP. Choose a hosted model provider or a local Ollama model. Review proposed edits and see the checks behind each run’s outcome.</p>
-      <div class="hero-actions">
-        <a class="button primary" href={path(siteRoutes.start)}>Get started</a>
-        <a href={path(siteRoutes.downloads) + '#cli'}>Download the CLI</a>
+<Site title="GoHarness | A coding agent that shows what it checked" description="GoHarness is an open-source coding agent for your terminal. It runs your tests and records how every run ended." page="home">
+  <div class="band">
+    <section class="shell hero">
+      <h1>A coding agent that shows what it checked</h1>
+      <div class="hero-side">
+        <p>GoHarness is one program for your terminal. It edits your project with the model you choose, runs tests and other checks, and records how the run ended, whatever the model says about it.</p>
+        <div class="hero-actions">
+          <a class="button primary" href={path(siteRoutes.start)}>Install GoHarness</a>
+          <a href={upstream}>Read the source</a>
+        </div>
       </div>
+    </section>
+    <div class="shell"><RecordedRun /></div>
+  </div>
+
+  <section class="shell section" aria-labelledby="outcomes" data-draw>
+    <div class="section-head">
+      <h2 id="outcomes">Every run ends in one of four ways</h2>
+      <p>GoHarness decides the outcome from what ran and what changed. The model's reply is not used as evidence.</p>
     </div>
-    <figure class="terminal-demo">
-      <figcaption><Icon name="terminal" size={17} /> GoHarness terminal interface</figcaption>
-      <Image src={terminal} widths={[480, 680, 1000, 1240]} sizes="(max-width: 768px) 100vw, 575px" alt="GoHarness terminal session showing an approved file edit and a passing verification check." loading="eager" fetchpriority="high" format="webp" />
-    </figure>
+    <dl class="outcomes">
+      {outcomes.map(({ name, state, text }) => <div class={state}><dt>{name}</dt><dd>{text}</dd></div>)}
+    </dl>
+    <p><a href={path(siteRoutes.verification)}>How verification works</a></p>
   </section>
 
-  <section class="shell home-section" aria-labelledby="capabilities">
-    <h2 id="capabilities">How GoHarness works</h2>
-    <div class="feature-list">
-      {features.map(({ title, description, link, label }) => <div class="feature">
-        <h3>{title}</h3>
-        <p>{description}</p>
-        <a href={link}>{label}</a>
-      </div>)}
+  <section class="shell section" aria-labelledby="access" data-draw>
+    <div class="section-head">
+      <h2 id="access">You set how much it does alone</h2>
+      <p>Pick a level for the session, the project or one folder. Your own rules to ask or deny apply on Ask, Auto-edit, Auto and Full access.</p>
     </div>
+    <AccessTable />
+    <p><a href={path(siteRoutes.verification) + '#access-settings'}>Permissions and the sandbox</a></p>
   </section>
 
-  <section class="shell home-section home-pair" aria-label="Try GoHarness and see the benchmarks">
-    <div>
-      <h2>Review a fix from prompt to check</h2>
-      <p>Ask GoHarness to investigate a failing test. Review the proposed patch, approve it, then inspect the recorded check and outcome.</p>
-      <ul class="text-links">
-        <li><a href={`${taggedSource}/docs/images/tui-session.png`}>Session screenshot</a></li>
-        <li><a href={`${taggedSource}/docs/images/tui-approval.png`}>Approval screenshot</a></li>
-        <li><a href={`${taggedSource}/docs/images/tui-palette.png`}>Command palette screenshot</a></li>
-      </ul>
+  <section class="shell section" aria-labelledby="features" data-draw>
+    <div class="section-head">
+      <h2 id="features">What you get in v1.1.0</h2>
+      <p>Everything here is in the current release for macOS, Linux and Windows. The links go to the guide for that version.</p>
     </div>
-    <div id="benchmark-results">
-      <h2>Benchmark results</h2>
-      <p>On seven matched prompts, mean input fell from <strong>11.9k to 9.8k tokens per attempt</strong> in the comparison for GoHarness 1.1.0. The report records the model, task sets, and how each result was measured.</p>
-      <ul class="text-links">
-        <li><a href={path(siteRoutes.benchmarks)}>See the benchmarks</a></li>
-        <li><a href={upstream}>View the source</a></li>
-      </ul>
+    <ul class="features">
+      {features.map(({ name, text, link }) => <li><h3><a href={`${userGuide}${link}`}>{name}</a></h3><p>{text}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="shell section split" aria-labelledby="requests" data-draw>
+    <div class="section-head">
+      <h2 id="requests">A small first request</h2>
+      <p>An agent sends its instructions and tool descriptions with every request. This is what each one sends when you type "hello".</p>
+      <p><a href={path(siteRoutes.benchmarks)}>Benchmarks and scores for other agents</a></p>
+    </div>
+    <Bars title="Tokens in the first request" values={requests} maximum={13083} unit="tokens" />
+  </section>
+
+  <section class="shell section closing" data-draw>
+    <h2>Try it on a project you know</h2>
+    <div class="hero-actions">
+      <a class="button primary" href={path(siteRoutes.start)}>Install GoHarness</a>
+      <a href={path(siteRoutes.downloads)}>Download a binary</a>
+      <a href={`${taggedSource}/README.md`}>Read the v1.1.0 README</a>
     </div>
   </section>
 </Site>
