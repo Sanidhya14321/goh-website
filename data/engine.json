@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "release": {
-    "tag": "v1.4.0",
-    "publishedAt": "2027-01-02T18:19:11Z",
+    "tag": "v1.4.1",
+    "publishedAt": "2027-01-02T20:58:37Z",
     "assets": {
-      "goh-darwin-amd64": 17078864,
+      "goh-darwin-amd64": 17082960,
       "goh-darwin-arm64": 15766850,
       "goh-linux-amd64": 16715936,
       "goh-linux-arm64": 15335584,
